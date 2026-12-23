@@ -22,7 +22,7 @@ Tailscale VPN Bridge turns a WireGuard <code>.conf</code> or an OpenVPN <code>.o
 
 Each exit node is its own Tailscale device with its own IP, and so is the Web UI. Works with Proton VPN, Mullvad, NordVPN, IVPN, Windscribe or your own server.
 
-Current release: [`v1.1.0`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.0)
+Current release: [`v1.1.1`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.1)
 
 ```mermaid
 graph LR
@@ -242,7 +242,7 @@ set the absolute project path in `.env` so Docker Compose can resolve build and
 bind-mount paths from the updater container:
 
 ```dotenv
-APP_VERSION=v1.1.0
+APP_VERSION=v1.1.1
 GITHUB_REPOSITORY=Alexandre1116/tailscale-vpn-bridge
 AUTO_UPDATE_ENABLED=0
 AUTO_UPDATE_HOUR=03:00

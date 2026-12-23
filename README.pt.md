@@ -22,7 +22,7 @@ O Tailscale VPN Bridge transforma um ficheiro WireGuard <code>.conf</code> ou Op
 
 Cada exit node é um dispositivo Tailscale com IP próprio, tal como a Web UI. Funciona com Proton VPN, Mullvad, NordVPN, IVPN, Windscribe ou o seu próprio servidor.
 
-Release atual: [`v1.1.0`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.0)
+Release atual: [`v1.1.1`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.1)
 
 Esta versão beta destina-se à validação nas plataformas indicadas na matriz
 abaixo. Teste o bloqueio de tráfego quando a VPN cai antes de usar a bridge
@@ -219,7 +219,7 @@ O dashboard também mostra o número de dispositivos com sessões encaminhadas a
 O updater é um serviço separado. Apenas ele tem acesso ao Docker socket; a Web UI comunica através de `./updater/state`. Em Linux/Synology, defina no `.env` o caminho absoluto do projeto no anfitrião:
 
 ```dotenv
-APP_VERSION=v1.1.0
+APP_VERSION=v1.1.1
 GITHUB_REPOSITORY=Alexandre1116/tailscale-vpn-bridge
 AUTO_UPDATE_ENABLED=0
 AUTO_UPDATE_HOUR=03:00
