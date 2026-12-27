@@ -19,6 +19,10 @@ RUN chmod 0755 entrypoint.sh healthcheck.sh
 RUN addgroup -S -g 101 webui && adduser -S -u 100 -G webui webui \
     && mkdir -p /data \
     && chown -R webui:webui /app /data
+
+# Pull in Alpine security fixes. Runs after the user is created: the busybox
+# upgrade adds a klogd account that would otherwise take 100:101.
+RUN apk upgrade --no-cache
 USER webui
 
 EXPOSE 8080

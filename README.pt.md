@@ -6,7 +6,7 @@
 
 **Encaminhe o tráfego privado do Tailscale por qualquer fornecedor WireGuard ou OpenVPN, com um container Docker por exit node.**
 
-<a href="https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/latest">Releases</a> &middot; <a href="#instalação-rápida-recomendada-via-cli">Instalação rápida</a> &middot; <a href="#web-ui-de-configuração">Web UI</a> &middot; <a href="README.md">English</a>
+<a href="https://alexandre1116.github.io/tailscale-vpn-bridge/">Site (em inglês)</a> &middot; <a href="https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/latest">Releases</a> &middot; <a href="#instalação-rápida-recomendada-via-cli">Instalação rápida</a> &middot; <a href="#web-ui-de-configuração">Web UI</a> &middot; <a href="README.md">English</a>
 
 <a href="https://buymeacoffee.com/alexandre1116"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
 
@@ -22,7 +22,7 @@ O Tailscale VPN Bridge transforma um ficheiro WireGuard <code>.conf</code> ou Op
 
 Cada exit node é um dispositivo Tailscale com IP próprio, tal como a Web UI. Funciona com Proton VPN, Mullvad, NordVPN, IVPN, Windscribe ou o seu próprio servidor.
 
-Release atual: [`v1.1.0`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.0)
+Release atual: [`v1.1.1`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.1)
 
 Esta versão beta destina-se à validação nas plataformas indicadas na matriz
 abaixo. Teste o bloqueio de tráfego quando a VPN cai antes de usar a bridge
@@ -219,7 +219,7 @@ O dashboard também mostra o número de dispositivos com sessões encaminhadas a
 O updater é um serviço separado. Apenas ele tem acesso ao Docker socket; a Web UI comunica através de `./updater/state`. Em Linux/Synology, defina no `.env` o caminho absoluto do projeto no anfitrião:
 
 ```dotenv
-APP_VERSION=v1.1.0
+APP_VERSION=v1.1.1
 GITHUB_REPOSITORY=Alexandre1116/tailscale-vpn-bridge
 AUTO_UPDATE_ENABLED=0
 AUTO_UPDATE_HOUR=03:00
@@ -257,6 +257,26 @@ Por defeito (`TS_DIRECT_UNDERLAY=1`), apenas a porta UDP WireGuard do próprio t
 3. Procure pela opção **Exit Node** na interface.
 4. Selecione o nó `tailscale-vpn-bridge`.
 5. Aceda a [https://ipinfo.io](https://ipinfo.io) ou [https://dnsleaktest.com](https://dnsleaktest.com) e confirme que o seu IP público e DNS pertencem à Proton VPN!
+
+---
+
+## Resolução de problemas
+
+Comece por `docker compose ps` e `docker compose logs --tail 80 <serviço>`. Nunca cole chaves de autenticação, palavras-passe ou o seu `.env` ao pedir ajuda.
+
+| O que vê | Porquê, e o que fazer |
+|---|---|
+| O container da Web UI reinicia sempre com `WEBUI_PASSWORD must be set` | A Web UI recusa arrancar sem palavra-passe. Defina `WEBUI_PASSWORD` no `.env` e corra `docker compose up -d`. |
+| O bridge não arranca num LXC do Proxmox | Defina `BRIDGE_SECURITY_OPT=apparmor=unconfined` no `.env` e corra `docker compose up -d`. Não edite o `docker-compose.yml`, o updater recusa instalar sobre alterações locais. O LXC precisa também de `/dev/net/tun`. |
+| O `tailscaled` mostra avisos `src_valid_mark`, `UDP buffer size` ou `peerapi ... bind` num LXC | Não precisam de ação. São limites do container, não falhas do túnel. |
+| Um nó mostra "Needs sign-in" | Abra a ligação de início de sessão junto ao nó. Para um nó duradouro use uma chave reutilizável e pré-autorizada. |
+| Update bloqueado: "the Git worktree contains local changes" | Editou um ficheiro versionado ou a pasta tem alterações. Ponha as definições em `.env` e `vpn/`, ou veja `git status` e desfaça a alteração. |
+| O updater diz que `UPDATE_HOST_PROJECT_PATH` está vazio ou errado | Defina o caminho absoluto do projeto no anfitrião, o mesmo que está montado no updater. |
+| A Web UI não abre a partir de outro dispositivo | Verifique `WEBUI_PORT`, `WEBUI_ACCESS_MODE` e `WEBUI_ALLOWED_CIDRS` no `.env`. A Web UI altera os seus ficheiros de VPN, por isso não publique a porta na Internet. Use o endereço próprio dela na tailnet. |
+| O tráfego pára quando a VPN cai | É o kill switch a funcionar. O tráfego reencaminhado só sai pela interface da VPN. |
+| Docker Desktop no Windows ou macOS | O exit node precisa do dispositivo TUN e da rede do anfitrião Linux. Use um anfitrião ou VM Linux. |
+
+Continua preso? [Abra uma discussão](https://github.com/Alexandre1116/tailscale-vpn-bridge/discussions) para ajuda, ou um [issue](https://github.com/Alexandre1116/tailscale-vpn-bridge/issues/new/choose) para um erro.
 
 ---
 

@@ -1,6 +1,6 @@
-FROM docker:27-cli
+FROM docker:29-cli
 
-RUN apk add --no-cache git docker-cli-compose python3
+RUN apk upgrade --no-cache && apk add --no-cache git docker-cli-compose python3
 
 WORKDIR /app
 COPY update_service.py .

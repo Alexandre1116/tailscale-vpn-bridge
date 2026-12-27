@@ -6,7 +6,7 @@
 
 **Route your private Tailscale traffic through any WireGuard or OpenVPN provider, using one Docker container per exit node.**
 
-<a href="https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/latest">Releases</a> &middot; <a href="#quick-start-cli-wizard">Quick start</a> &middot; <a href="#web-ui-dashboard">Web UI</a> &middot; <a href="README.pt.md">Português</a>
+<a href="https://alexandre1116.github.io/tailscale-vpn-bridge/">Website</a> &middot; <a href="https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/latest">Releases</a> &middot; <a href="#quick-start-cli-wizard">Quick start</a> &middot; <a href="#web-ui-dashboard">Web UI</a> &middot; <a href="README.pt.md">Português</a>
 
 <a href="https://buymeacoffee.com/alexandre1116"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Buy Me a Coffee"></a>
 
@@ -22,7 +22,7 @@ Tailscale VPN Bridge turns a WireGuard <code>.conf</code> or an OpenVPN <code>.o
 
 Each exit node is its own Tailscale device with its own IP, and so is the Web UI. Works with Proton VPN, Mullvad, NordVPN, IVPN, Windscribe or your own server.
 
-Current release: [`v1.1.0`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.0)
+Current release: [`v1.1.1`](https://github.com/Alexandre1116/tailscale-vpn-bridge/releases/tag/v1.1.1)
 
 ```mermaid
 graph LR
@@ -242,7 +242,7 @@ set the absolute project path in `.env` so Docker Compose can resolve build and
 bind-mount paths from the updater container:
 
 ```dotenv
-APP_VERSION=v1.1.0
+APP_VERSION=v1.1.1
 GITHUB_REPOSITORY=Alexandre1116/tailscale-vpn-bridge
 AUTO_UPDATE_ENABLED=0
 AUTO_UPDATE_HOUR=03:00
@@ -307,6 +307,26 @@ prefer to keep everything inside the tunnel.
 2. Connect to your Tailnet.
 3. Select **Exit Node** and choose `tailscale-vpn-bridge`.
 4. Check [ipinfo.io](https://ipinfo.io) or [dnsleaktest.com](https://dnsleaktest.com) to confirm your public IP and DNS reflect your chosen VPN server.
+
+---
+
+## Troubleshooting
+
+Start with `docker compose ps` and `docker compose logs --tail 80 <service>`. Never paste auth keys, passwords or your `.env` when asking for help.
+
+| What you see | Why, and what to do |
+|---|---|
+| The Web UI container keeps restarting with `WEBUI_PASSWORD must be set` | The Web UI refuses to start without a password. Set `WEBUI_PASSWORD` in `.env`, then run `docker compose up -d`. |
+| The bridge fails to start in a Proxmox LXC | Set `BRIDGE_SECURITY_OPT=apparmor=unconfined` in `.env`, then `docker compose up -d`. Do not edit `docker-compose.yml`, the updater refuses to install over local changes. The LXC also needs `/dev/net/tun` ([details](#docker-inside-an-lxc-container-proxmox)). |
+| `tailscaled` logs `src_valid_mark`, `UDP buffer size` or `peerapi ... bind` warnings inside an LXC | They need no action. They are limits of the container, not tunnel failures. |
+| A node shows "Needs sign-in" | Open the sign-in link next to the node. For a long-lived node use a reusable, pre-authorized auth key. |
+| Update blocked: "the Git worktree contains local changes" | You edited a tracked file or the project folder has changes. Put your settings in `.env` and `vpn/`, or run `git status` and undo the change. |
+| The updater says `UPDATE_HOST_PROJECT_PATH` is empty or wrong | Set it to the absolute path of the project on the host, the same path that is mounted into the updater. |
+| The Web UI is not reachable from another device | Check `WEBUI_PORT`, `WEBUI_ACCESS_MODE` and `WEBUI_ALLOWED_CIDRS` in `.env`. The Web UI changes your VPN files, so do not publish its port to the Internet. Use its own tailnet address instead. |
+| Traffic stops when the VPN drops | That is the kill switch working. Forwarded traffic only leaves through the VPN interface. |
+| Docker Desktop on Windows or macOS | The exit node needs the TUN device and Linux host networking. Use a Linux host or VM. |
+
+Still stuck? [Open a discussion](https://github.com/Alexandre1116/tailscale-vpn-bridge/discussions) for help, or an [issue](https://github.com/Alexandre1116/tailscale-vpn-bridge/issues/new/choose) for a bug.
 
 ---
 
