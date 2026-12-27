@@ -744,11 +744,11 @@ tailnet_signature() {
     {
         if [ "$tid" = primary ]; then
             for file in "$dir/ts_authkey" "$dir/tailnet-primary.env"; do
-                [ -f "$file" ] && stat -c '%n %Y %s' "$file"
+                [ -f "$file" ] && cksum "$file"
             done
         else
             for file in "$dir"/*; do
-                [ -f "$file" ] && stat -c '%n %Y %s' "$file"
+                [ -f "$file" ] && cksum "$file"
             done
         fi
     } 2>/dev/null | cksum | cut -d' ' -f1
